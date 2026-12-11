@@ -1,0 +1,17 @@
+# Local secrets (contains your PostgreSQL password — never commit this!)
+.env
+
+# Node / React build artifacts
+frontend/node_modules/
+frontend/dist/
+
+# Go binaries & test artifacts
+*.exe
+*.out
+coverage.txt
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

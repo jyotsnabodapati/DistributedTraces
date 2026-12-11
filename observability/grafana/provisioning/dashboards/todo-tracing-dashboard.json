@@ -1,0 +1,55 @@
+{
+  "id": null,
+  "uid": "todo-otel-traces",
+  "title": "To-Do Microservices — Distributed Traces",
+  "tags": ["opentelemetry", "clickhouse", "tracing"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "Recent Root Traces (Copy TraceId into Explore -> Traces)",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-otel" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "sql",
+          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, round(Duration / 1000000, 2) AS duration_ms, StatusCode FROM otel.otel_traces WHERE ParentSpanId = '' ORDER BY Timestamp DESC LIMIT 25"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Slow Operations (> 500 ms across Services & PostgreSQL)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-otel" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "sql",
+          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, round(Duration / 1000000, 2) AS duration_ms, SpanAttributes['db.statement'] AS sql_query FROM otel.otel_traces WHERE Duration > 500000000 ORDER BY Timestamp DESC LIMIT 25"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Error Spans & Status Messages",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
+      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-otel" },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "sql",
+          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, StatusCode, StatusMessage FROM otel.otel_traces WHERE StatusCode IN ('Error', 'STATUS_CODE_ERROR') ORDER BY Timestamp DESC LIMIT 25"
+        }
+      ]
+    }
+  ]
+}
+

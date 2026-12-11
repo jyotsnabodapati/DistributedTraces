@@ -1,0 +1,304 @@
+{
+  "info": {
+    "name": "To-Do OpenTelemetry Distributed Tracing",
+    "description": "Postman collection for testing To-Do CRUD operations and simulating slow DB, slow microservice, and error scenarios across Task Service (:8081) and Notification Service (:8082).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "taskBaseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "notificationBaseUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "taskId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Task CRUD (Normal Traces)",
+      "item": [
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.task && data.task.id) {",
+                  "    pm.collectionVariables.set('taskId', String(data.task.id));",
+                  "}",
+                  "if (data.trace_id) {",
+                  "    console.log('Trace ID:', data.trace_id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Learn OpenTelemetry\",\n  \"description\": \"Trace a request from Task Service to Notification Service\"\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"]
+            }
+          }
+        },
+        {
+          "name": "List All Tasks",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"]
+            }
+          }
+        },
+        {
+          "name": "Get Task by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks/{{taskId}}",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Task",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Learn OpenTelemetry & ClickHouse\",\n  \"description\": \"Inspect parent-child spans in Grafana\",\n  \"completed\": false\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks/{{taskId}}",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          }
+        },
+        {
+          "name": "Mark Task Completed",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks/{{taskId}}/complete",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks", "{{taskId}}", "complete"]
+            }
+          }
+        },
+        {
+          "name": "Delete Task",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks/{{taskId}}",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks", "{{taskId}}"]
+            }
+          }
+        },
+        {
+          "name": "List Notifications (Notification Service)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{notificationBaseUrl}}/notifications",
+              "host": ["{{notificationBaseUrl}}"],
+              "path": ["notifications"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Slow & Error Simulations",
+      "item": [
+        {
+          "name": "Slow PostgreSQL Query (Task Service, 1.5s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Slow DB Trace Demo\",\n  \"description\": \"Triggers SELECT pg_sleep(1.5) in Task Service\"\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks?slow_db=true",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "slow_db",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Slow Notification Service (1.2s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Slow Downstream Service Demo\",\n  \"description\": \"Triggers 1.2s delay in Notification Service\"\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks?slow_service=true",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "slow_service",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Slow Notification PostgreSQL Query (1.5s)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Slow Downstream DB Demo\",\n  \"description\": \"Triggers pg_sleep(1.5) inside Notification Service\"\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks?slow_notify_db=true",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "slow_notify_db",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Validation Error (Empty Title)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"description\": \"Triggers error on task.validate span\"\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"]
+            }
+          }
+        },
+        {
+          "name": "Simulated Task Service Error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Task Error Demo\",\n  \"description\": \"Triggers error inside task.create span\"\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks?fail=true",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "fail",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Simulated Cross-Service Notification Error",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Downstream Error Demo\",\n  \"description\": \"Fails in Notification Service and propagates back to Task Service\"\n}"
+            },
+            "url": {
+              "raw": "{{taskBaseUrl}}/tasks?fail_notify=true",
+              "host": ["{{taskBaseUrl}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "fail_notify",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+

@@ -1,55 +1,233 @@
 {
-  "id": null,
-  "uid": "todo-otel-traces",
-  "title": "To-Do Microservices — Distributed Traces",
-  "tags": ["opentelemetry", "clickhouse", "tracing"],
-  "timezone": "browser",
-  "schemaVersion": 39,
-  "version": 1,
-  "refresh": "5s",
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 2,
+  "links": [],
   "panels": [
     {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-otel"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
-      "type": "table",
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "11.4.0",
+      "targets": [
+        {
+          "editorType": "sql",
+          "format": 1,
+          "meta": {},
+          "pluginVersion": "4.25.0",
+          "queryType": "table",
+          "rawSql": "SELECT\r\n    Timestamp,\r\n    TraceId,\r\n    ServiceName,\r\n    SpanName,\r\n    round(Duration / 1000000, 2) AS duration_ms,\r\n    StatusCode\r\nFROM otel.otel_traces\r\nWHERE ParentSpanId = ''\r\nORDER BY Timestamp ASC",
+          "refId": "A"
+        }
+      ],
       "title": "Recent Root Traces (Copy TraceId into Explore -> Traces)",
-      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 0 },
-      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-otel" },
-      "targets": [
-        {
-          "refId": "A",
-          "queryType": "sql",
-          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, round(Duration / 1000000, 2) AS duration_ms, StatusCode FROM otel.otel_traces WHERE ParentSpanId = '' ORDER BY Timestamp DESC LIMIT 25"
-        }
-      ]
+      "type": "table"
     },
     {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-otel"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
       "id": 2,
-      "type": "table",
-      "title": "Slow Operations (> 500 ms across Services & PostgreSQL)",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 9 },
-      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-otel" },
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
-          "queryType": "sql",
-          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, round(Duration / 1000000, 2) AS duration_ms, SpanAttributes['db.statement'] AS sql_query FROM otel.otel_traces WHERE Duration > 500000000 ORDER BY Timestamp DESC LIMIT 25"
+          "editorType": "sql",
+          "format": 1,
+          "meta": {},
+          "pluginVersion": "4.25.0",
+          "queryType": "table",
+          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, round(Duration / 1000000, 2) AS duration_ms, SpanAttributes['db.statement'] AS sql_query FROM otel.otel_traces WHERE Duration > 10000000 ORDER BY Timestamp DESC LIMIT 25",
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Slow Operations (> 500 ms across Services & PostgreSQL)",
+      "type": "table"
     },
     {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-otel"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
       "id": 3,
-      "type": "table",
-      "title": "Error Spans & Status Messages",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 9 },
-      "datasource": { "type": "grafana-clickhouse-datasource", "uid": "clickhouse-otel" },
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "11.4.0",
       "targets": [
         {
-          "refId": "A",
           "queryType": "sql",
-          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, StatusCode, StatusMessage FROM otel.otel_traces WHERE StatusCode IN ('Error', 'STATUS_CODE_ERROR') ORDER BY Timestamp DESC LIMIT 25"
+          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, StatusCode, StatusMessage FROM otel.otel_traces WHERE StatusCode IN ('Error', 'STATUS_CODE_ERROR') ORDER BY Timestamp DESC LIMIT 25",
+          "refId": "A"
         }
-      ]
+      ],
+      "title": "Error Spans & Status Messages",
+      "type": "table"
     }
-  ]
+  ],
+  "preload": false,
+  "refresh": "5s",
+  "schemaVersion": 40,
+  "tags": [
+    "opentelemetry",
+    "clickhouse",
+    "tracing"
+  ],
+  "templating": {
+    "list": []
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "To-Do Microservices — Distributed Traces",
+  "uid": "todo-otel-traces",
+  "version": 3,
+  "weekStart": ""
 }
-

@@ -167,7 +167,26 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TraceId"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": false,
+                    "title": "View Trace Waterfall",
+                    "url": "/d/todo-otel-traces-v2/to-do-microservices-e28094-distributed-traces-v2?var-trace_id=${__value.raw}&orgId=1&from=now-6h&to=now&timezone=browser"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,
@@ -232,7 +251,26 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TraceId"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": false,
+                    "title": "View Trace Waterfall",
+                    "url": "/d/todo-otel-traces-v2/to-do-microservices-e28094-distributed-traces-v2?var-trace_id=${__value.raw}&orgId=1&from=now-6h&to=now&timezone=browser"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 8,

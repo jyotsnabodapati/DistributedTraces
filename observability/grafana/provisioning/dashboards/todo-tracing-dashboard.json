@@ -17,8 +17,8 @@
   },
   "editable": true,
   "fiscalYearStartMonth": 0,
-  "graphTooltip": 0,
-  "id": 2,
+  "graphTooltip": 1,
+  "id": 4,
   "links": [],
   "panels": [
     {
@@ -50,7 +50,26 @@
             ]
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TraceId"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "targetBlank": false,
+                    "title": "View Trace Waterfall",
+                    "url": "/d/todo-otel-traces-v2/to-do-microservices-e28094-distributed-traces-v2?var-trace_id=${__value.raw}&orgId=1&from=now-6h&to=now&timezone=browser"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 9,
@@ -79,12 +98,45 @@
           "meta": {},
           "pluginVersion": "4.25.0",
           "queryType": "table",
-          "rawSql": "SELECT\r\n    Timestamp,\r\n    TraceId,\r\n    ServiceName,\r\n    SpanName,\r\n    round(Duration / 1000000, 2) AS duration_ms,\r\n    StatusCode\r\nFROM otel.otel_traces\r\nWHERE ParentSpanId = ''\r\nORDER BY Timestamp ASC",
+          "rawSql": "SELECT\n    Timestamp,\n    TraceId,\n    ServiceName,\n    SpanName,\n    round(Duration / 1000000, 2) AS duration_ms,\n    StatusCode\nFROM otel.otel_traces\nWHERE ParentSpanId = ''\nORDER BY Timestamp DESC\nLIMIT 100",
           "refId": "A"
         }
       ],
-      "title": "Recent Root Traces (Copy TraceId into Explore -> Traces)",
+      "title": "Recent Root Traces (Click TraceId to View Waterfall)",
       "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse-otel"
+      },
+      "description": "Displays the complete distributed trace with parent-child span relationships and execution timings.",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 16,
+        "w": 24,
+        "x": 0,
+        "y": 9
+      },
+      "id": 4,
+      "options": {},
+      "pluginVersion": "11.4.0",
+      "targets": [
+        {
+          "editorType": "sql",
+          "format": 1,
+          "meta": {},
+          "pluginVersion": "4.25.0",
+          "queryType": "traces",
+          "rawSql": "SELECT\n    TraceId AS traceID,\n    SpanId AS spanID,\n    SpanName AS operationName,\n    ParentSpanId AS parentSpanID,\n    ServiceName AS serviceName,\n    Duration / 1000000 AS duration,\n    Timestamp AS startTime,\n    arrayMap(key -> map('key', key, 'value', SpanAttributes[key]), mapKeys(SpanAttributes)) AS tags,\n    arrayMap(key -> map('key', key, 'value', ResourceAttributes[key]), mapKeys(ResourceAttributes)) AS serviceTags,\n    if(StatusCode IN ('Error', 'STATUS_CODE_ERROR'), 2, 0) AS statusCode,\n    StatusMessage AS statusMessage\nFROM otel.otel_traces\nWHERE TraceId = '${trace_id}'\nORDER BY startTime ASC",
+          "refId": "A"
+        }
+      ],
+      "title": "Distributed Trace - Waterfall Visualization",
+      "type": "traces"
     },
     {
       "datasource": {
@@ -121,7 +173,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 9
+        "y": 25
       },
       "id": 2,
       "options": {
@@ -144,7 +196,7 @@
           "meta": {},
           "pluginVersion": "4.25.0",
           "queryType": "table",
-          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, round(Duration / 1000000, 2) AS duration_ms, SpanAttributes['db.statement'] AS sql_query FROM otel.otel_traces WHERE Duration > 10000000 ORDER BY Timestamp DESC LIMIT 25",
+          "rawSql": "SELECT\n    Timestamp,\n    TraceId,\n    ServiceName,\n    SpanName,\n    round(Duration / 1000000, 2) AS duration_ms,\n    SpanAttributes['db.statement'] AS sql_query\nFROM otel.otel_traces\nWHERE Duration > 500000000\nORDER BY Timestamp DESC\nLIMIT 25",
           "refId": "A"
         }
       ],
@@ -186,7 +238,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 9
+        "y": 25
       },
       "id": 3,
       "options": {
@@ -204,8 +256,12 @@
       "pluginVersion": "11.4.0",
       "targets": [
         {
-          "queryType": "sql",
-          "rawSql": "SELECT Timestamp, TraceId, ServiceName, SpanName, StatusCode, StatusMessage FROM otel.otel_traces WHERE StatusCode IN ('Error', 'STATUS_CODE_ERROR') ORDER BY Timestamp DESC LIMIT 25",
+          "editorType": "sql",
+          "format": 1,
+          "meta": {},
+          "pluginVersion": "4.25.0",
+          "queryType": "table",
+          "rawSql": "SELECT\n    Timestamp,\n    TraceId,\n    ServiceName,\n    SpanName,\n    StatusCode,\n    StatusMessage\nFROM otel.otel_traces\nWHERE StatusCode IN ('Error', 'STATUS_CODE_ERROR')\nORDER BY Timestamp DESC\nLIMIT 25",
           "refId": "A"
         }
       ],
@@ -222,12 +278,34 @@
     "tracing"
   ],
   "templating": {
-    "list": []
+    "list": [
+      {
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "label": "Selected Trace ID",
+        "name": "trace_id",
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "To-Do Microservices — Distributed Traces",
-  "uid": "todo-otel-traces",
-  "version": 3,
+  "title": "To-Do Microservices — Distributed Traces-v2",
+  "uid": "todo-otel-traces-v2",
+  "version": 4,
   "weekStart": ""
 }
